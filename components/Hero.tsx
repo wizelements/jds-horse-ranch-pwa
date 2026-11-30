@@ -1,4 +1,5 @@
 import Image from "next/image";
+import WalkingHorse from "@/components/WalkingHorse";
 
 export default function Hero() {
   return <section className="relative isolate overflow-hidden bg-[#10231e] text-white">
@@ -17,6 +18,7 @@ export default function Hero() {
       <a href="tel:+14049812361" className="hidden border border-white/60 px-5 py-3 text-[11px] font-bold uppercase tracking-[.16em] hover:bg-white hover:text-[#183329] sm:inline-flex">Call to Book</a>
       <a href="tel:+14049812361" className="border border-white/60 px-3 py-2 text-[10px] font-bold uppercase tracking-widest sm:hidden">Call JD</a>
     </header>
+    <WalkingHorse />
     <div className="wrap-wide relative z-10 grid items-center gap-10 py-12 sm:py-16 lg:min-h-[720px] lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-20">
       <div>
         <div className="mb-7 flex items-center gap-4"><span className="rule-brass" /><p className="overline text-[#ebd3ab]">Horseback riding near Atlanta · Fairburn, GA</p></div>
