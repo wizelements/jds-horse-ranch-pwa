@@ -1,7 +1,7 @@
 {
   "name": "jds-horse-ranch-pwa",
   "version": "1.1.0",
-  "description": "JD's Horse Ranch \u2014 call-first equestrian experience with private owner reservations and verified ranch photography",
+  "description": "JD's Horse Ranch — call-first equestrian experience with private owner reservations and verified ranch photography",
   "author": "DevSolo",
   "license": "MIT",
   "scripts": {
@@ -28,7 +28,9 @@
     "next": "15.5.28",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "@react-three/fiber": "9.8.2",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",
@@ -39,7 +41,8 @@
     "eslint-config-next": "15.5.28",
     "postcss": "8.5.28",
     "tailwindcss": "3.4.17",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "@types/three": "0.180.0"
   },
   "engines": {
     "node": "24.x",
