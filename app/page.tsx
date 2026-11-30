@@ -1,3 +1,4 @@
+import WalkingHorse from "@/components/WalkingHorse";
 import Hero from "@/components/Hero";
 import Experience from "@/components/Experience";
 import Services from "@/components/Services";
@@ -17,6 +18,7 @@ export default async function Home() {
     <AccessibilityToolbar />
     <main id="main-content">
       <Hero />
+      <WalkingHorse />
       <Experience />
       <Services services={content.services} />
       <Gallery photos={content.photos} />
