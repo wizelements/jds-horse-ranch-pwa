@@ -1,5 +1,5 @@
 import Image from "next/image";
-import WalkingHorse from "@/components/WalkingHorse";
+
 
 export default function Hero() {
   return <section className="relative isolate overflow-hidden bg-[#10231e] text-white">
@@ -10,7 +10,7 @@ export default function Hero() {
         <span className="flex flex-col gap-1"><span className="text-[13px] font-semibold uppercase tracking-[.18em]">Horse Ranch</span><span className="text-[9px] uppercase tracking-[.26em] text-[#dbc6a4]">Fairburn · Georgia</span></span>
       </a>
       <nav aria-label="Primary navigation" className="hidden gap-6 text-[11px] font-semibold uppercase tracking-[.16em] text-stone-100 md:flex">
-        <a href="#ranch-walking-horse" className="hover:text-[#efd5a7]">The Pasture</a>
+        <a href="/horse-studio" className="hover:text-[#efd5a7]">3D Pasture</a>
         <a href="#about-ranch" className="hover:text-[#efd5a7]">Our Ranch</a>
         <a href="#experiences" className="hover:text-[#efd5a7]">Experiences</a>
         <a href="#gallery" className="hover:text-[#efd5a7]">Gallery</a>
@@ -18,11 +18,16 @@ export default function Hero() {
       </nav>
       <a href="tel:+14049812361" className="hidden border border-white/60 px-5 py-3 text-[11px] font-bold uppercase tracking-[.16em] hover:bg-white hover:text-[#183329] md:inline-flex">Call to Book</a>
       <nav aria-label="Quick mobile navigation" className="ml-auto flex items-center gap-2 md:hidden">
-        <a href="#ranch-walking-horse" className="px-2 py-3 text-[10px] font-bold uppercase tracking-widest text-[#e6cfa9] hover:text-white">Explore</a>
+        <a href="/horse-studio" className="px-2 py-3 text-[10px] font-bold uppercase tracking-widest text-[#e6cfa9] hover:text-white">Explore</a>
         <a href="tel:+14049812361" className="border border-white/60 px-3 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-[#183329]">Call JD</a>
       </nav>
     </header>
-    <WalkingHorse />
+    <div className="wrap-wide relative z-10 mt-7">
+      <a href="/horse-studio" className="group flex min-h-[72px] flex-wrap items-center justify-between gap-4 border border-[#d8bc90]/55 bg-[#183b2d] px-6 py-5 text-[#f8ead4] transition-colors hover:bg-[#29513f] sm:px-8">
+        <span><span className="block text-[10px] font-bold uppercase tracking-[.21em] text-[#debb87]">Now in 3D · The Pasture Experience</span><span className="font-editorial mt-1 block text-xl sm:text-2xl">Choose a barn. Watch the horses walk. Discover JD&apos;s ranch.</span></span>
+        <span className="text-xs font-bold uppercase tracking-[.12em]">Enter the interactive pasture ↗</span>
+      </a>
+    </div>
     <div className="wrap-wide relative z-10 grid items-center gap-10 py-12 sm:py-16 lg:min-h-[720px] lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-20">
       <div>
         <div className="mb-7 flex items-center gap-4"><span className="rule-brass" /><p className="overline text-[#ebd3ab]">Horseback riding near Atlanta · Fairburn, GA</p></div>

@@ -300,7 +300,7 @@ export default function NavigablePasture() {
           <p role="status" aria-live="polite" data-journey={journey} className="max-w-[90%] border border-[#e3cfad]/35 bg-[#142e24]/80 px-4 py-2 text-center text-[11px] font-semibold tracking-[.02em] text-[#f1e8d8]">{status}</p>
         </div>
         {journey === "inside" && barn && (
-          <aside aria-label={barn.title + " information"} className="absolute bottom-3 left-3 right-3 z-20 max-h-[63%] overflow-y-auto border border-[#e7d0a9]/55 bg-[#18362a]/95 p-5 shadow-[0_18px_55px_rgba(0,0,0,.5)] backdrop-blur-md sm:bottom-auto sm:left-auto sm:right-8 sm:top-[24%] sm:w-[380px] sm:max-h-[68%] sm:p-7">
+          <aside aria-label={barn.title + " information"} className="absolute bottom-3 left-3 right-3 z-20 max-h-[63%] overflow-y-auto border border-[#e7d0a9]/55 bg-[#18362a]/95 p-5 shadow-[0_18px_55px_rgba(0,0,0,.5)] backdrop-blur-md sm:bottom-auto sm:left-auto sm:right-8 sm:top-[16%] sm:w-[380px] sm:max-h-[79%] sm:p-7">
             <div className="flex items-center justify-between gap-3 border-b border-[#e7d0a9]/25 pb-3">
               <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#e5c89c]">{barn.index} · Inside the barn</p>
               <button type="button" onClick={returnHome} aria-label="Leave the barn and return to pasture" className="min-h-9 min-w-9 border border-[#e7d0a9]/50 text-lg hover:bg-white/10">×</button>
