@@ -18,7 +18,7 @@ function Camera({angle,zoom}:{angle:number;zoom:number}) {
   const {camera,size}=useThree();
   useFrame((_,delta)=>{
     const aspect=size.width/Math.max(1,size.height);
-    const distance=Math.max(6.8,5.9/Math.max(.72,aspect))/zoom;
+    const distance=Math.max(9.2,8.5/Math.max(.68,aspect))/zoom;
     const a=angle*Math.PI/180;
     const target=new Vector3(Math.sin(a)*distance,2.65/zoom,Math.cos(a)*distance);
     camera.position.lerp(target,1-Math.exp(-6*delta));
