@@ -18,7 +18,7 @@ for (const name of models) {
       ". Obtain the ORIGINAL GLB attachment before building this branch."
     );
   }
-  if (bytes.length < 1024 || bytes.length > 30_000_000 ||
+  if (bytes.length < 500_000 || bytes.length > 30_000_000 ||
       bytes.toString("ascii", 0, 4) !== "glTF" ||
       bytes.readUInt32LE(4) !== 2 ||
       bytes.readUInt32LE(8) !== bytes.length) {
@@ -30,6 +30,9 @@ for (const name of models) {
     throw new Error("Invalid GLB JSON chunk: " + name);
   }
   const gltf = JSON.parse(bytes.toString("utf8", 20, 20 + chunkLength));
+  if (!gltf.materials?.length || !gltf.images?.length) {
+    throw new Error("Original textured Meshy model required: " + name);
+  }
   if (!gltf.meshes?.length || !gltf.nodes?.length || !gltf.scenes?.length) {
     throw new Error("Horse model lacks renderable geometry: " + name);
   }

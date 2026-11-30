@@ -90,7 +90,7 @@ function Arena(){
 export default function WalkingHorse(){
   const host=useRef<HTMLDivElement>(null);
   const readyModels=useRef(new Set<string>());
-  const [status,setStatus]=useState<Status>("poster"),[enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[started,setStarted]=useState(false),[paused,setPaused]=useState(false),[motion,setMotion]=useState<Motion>("Walk"),[angle,setAngle]=useState(15),[zoom,setZoom]=useState(1),[attempt,setAttempt]=useState(0),[reason,setReason]=useState("");
+  const [status,setStatus]=useState<Status>("poster"),[enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[started,setStarted]=useState(false),[paused,setPaused]=useState(false),[motion,setMotion]=useState<Motion>("Walk"),[angle,setAngle]=useState(60),[zoom,setZoom]=useState(1),[attempt,setAttempt]=useState(0),[reason,setReason]=useState("");
   useEffect(()=>{
     const media=window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync=()=>{setEnabled(true);setPaused(media.matches);};
@@ -121,7 +121,7 @@ export default function WalkingHorse(){
       <div className="relative z-10">
         <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-[#c8ae85]">The ranch experience · Interactive</p>
         <h2 className="font-editorial mt-2 text-3xl leading-tight sm:text-4xl">Meet the spirit<br className="hidden lg:block"/> of the ranch.</h2>
-        <p className="mt-2 max-w-sm text-sm leading-6 text-[#e6dfd1]/85">Watch a horse explore the paddock, change its gait, or turn the view to appreciate every detail.</p>
+        <p className="mt-2 max-w-sm text-sm leading-6 text-[#e6dfd1]/85">Meet Evan’s Clydesdale and tan horse in an interactive 3D paddock. Change their travel speed or rotate the camera to appreciate every detail.</p>
         <a href="#experiences" className="mt-3 inline-flex border-b border-[#c8ae85] pb-1 text-[11px] font-semibold uppercase tracking-widest text-[#f0ddbb]">Explore real rides</a>
       </div>
       <div className="relative overflow-hidden rounded-sm border border-[#bda27b]/40 bg-[#233c30]">
@@ -153,7 +153,7 @@ export default function WalkingHorse(){
           </div>
         </div>
         {reason&&<p role="alert" className="px-3 pb-2 text-xs text-[#e7cfaa]">{reason} The image is a preview, not a live 3D scene.</p>}
-        <p className="px-3 pb-2 text-[10px] text-[#d8c9b0]">3D assets supplied by Evan. Animation controls use included clips when available. No other model is substituted.</p>
+        <p className="px-3 pb-2 text-[10px] text-[#d8c9b0]">Original textured 3D models supplied by Evan. These static meshes have no rigged leg animation: pace controls change travel speed, not individual leg movement.</p>
       </div>
     </div>
   </section>;
