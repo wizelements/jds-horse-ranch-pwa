@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/prepare-horse-assets.mjs && node scripts/vercel-prepare.mjs && next build",
+    "build": "node scripts/prepare-horse-assets.mjs && node scripts/verify-rigged-horses.mjs && node scripts/vercel-prepare.mjs && next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "type-check": "tsc --noEmit",
