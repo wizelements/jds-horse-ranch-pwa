@@ -19,9 +19,9 @@ function Camera({angle,zoom}:{angle:number;zoom:number}) {
   const {camera,size}=useThree();
   useFrame((_,delta)=>{
     const aspect=size.width/Math.max(1,size.height);
-    const distance=Math.max(7.7,8.2/Math.max(.72,aspect))/zoom;
+    const distance=Math.max(6.8,5.9/Math.max(.72,aspect))/zoom;
     const a=angle*Math.PI/180;
-    const target=new Vector3(Math.sin(a)*distance,3.0/zoom,Math.cos(a)*distance);
+    const target=new Vector3(Math.sin(a)*distance,2.65/zoom,Math.cos(a)*distance);
     camera.position.lerp(target,1-Math.exp(-6*delta));
     camera.lookAt(0,1.02,0);
   });
@@ -49,7 +49,7 @@ function Horse({motion,paused,onLive}:{motion:Motion;paused:boolean;onLive:()=>v
     current.current=next;
   },[gltf,mixer,motion]);
   useEffect(()=>()=>{mixer.stopAllAction();mixer.uncacheRoot(scene);},[mixer,scene]);
-  useFrame((_,delta)=>{
+  useFrame(({gl,scene:world,camera},delta)=>{
     const dt=Math.min(delta,.05);
     if(!paused){
       mixer.update(dt);
@@ -62,8 +62,9 @@ function Horse({motion,paused,onLive}:{motion:Motion;paused:boolean;onLive:()=>v
       const currentYaw=root.current.rotation.y;
       root.current.rotation.y=currentYaw+Math.atan2(Math.sin(target-currentYaw),Math.cos(target-currentYaw))*Math.min(1,dt*7);
     }
-    if(!confirmed.current){confirmed.current=true;requestAnimationFrame(onLive);}
-  });
+    gl.render(world,camera);
+    if(!confirmed.current && gl.info.render.triangles>0 && current.current?.isRunning()){confirmed.current=true;onLive();}
+  },1);
   return <group ref={root}><group position={offset} scale={scale}><primitive object={scene}/></group></group>;
 }
 function Arena(){
@@ -85,10 +86,10 @@ function Arena(){
 }
 export default function WalkingHorse(){
   const host=useRef<HTMLDivElement>(null);
-  const [status,setStatus]=useState<Status>("poster"),[enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[paused,setPaused]=useState(false),[motion,setMotion]=useState<Motion>("Walk"),[angle,setAngle]=useState(15),[zoom,setZoom]=useState(1),[attempt,setAttempt]=useState(0);
+  const [status,setStatus]=useState<Status>("poster"),[enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[started,setStarted]=useState(false),[paused,setPaused]=useState(false),[motion,setMotion]=useState<Motion>("Walk"),[angle,setAngle]=useState(15),[zoom,setZoom]=useState(1),[attempt,setAttempt]=useState(0),[reason,setReason]=useState("");
   useEffect(()=>{
     const media=window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync=()=>{setEnabled(!media.matches);if(media.matches)setStatus("poster");};
+    const sync=()=>{setEnabled(true);setPaused(media.matches);};
     sync();media.addEventListener("change",sync);
     return()=>media.removeEventListener("change",sync);
   },[]);
@@ -99,14 +100,17 @@ export default function WalkingHorse(){
     observer.observe(host.current);return()=>observer.disconnect();
   },[]);
   useEffect(()=>{
-    if(!enabled||!visible)return;
-    setStatus("loading");
-    const timer=setTimeout(()=>setStatus(s=>s==="live"?s:"unavailable"),20000);
+    if(enabled&&visible)setStarted(true);
+  },[enabled,visible]);
+  useEffect(()=>{
+    if(!started||status==="live"||status==="unavailable")return;
+    if(status==="poster"){setStatus("loading");return;}
+    const timer=setTimeout(()=>{setReason("The model or graphics context did not initialize.");setStatus("unavailable");},45000);
     return()=>clearTimeout(timer);
-  },[enabled,visible,attempt]);
-  const fail=()=>setStatus("unavailable");
-  const retry=()=>{setStatus("loading");setEnabled(true);setAttempt(a=>a+1);};
-  const mount=enabled&&visible&&status!=="unavailable";
+  },[started,status,attempt]);
+  const fail=()=>{setReason("The browser could not initialize or maintain the 3D graphics context.");setStatus("unavailable");};
+  const retry=()=>{useLoader.clear(GLTFLoader,"/models/bay-horse.glb");setReason("");setStatus("loading");setEnabled(true);setStarted(true);setAttempt(a=>a+1);};
+  const mount=enabled&&started&&status!=="unavailable";
   const live=mount&&status==="live";
   return <section ref={host} id="ranch-walking-horse" aria-label="Interactive 3D horse experience" className="relative overflow-hidden border-y border-[#bda27b]/30 bg-[#132820] text-[#f5e8d2]">
     <div className="wrap-wide grid gap-5 py-6 lg:grid-cols-[.7fr_1.3fr] lg:items-center lg:gap-10 lg:py-8">
@@ -123,10 +127,10 @@ export default function WalkingHorse(){
           </div>}
           {mount&&<div className="absolute inset-0" style={{opacity:live?1:0}}>
             <SceneBoundary key={attempt} onError={fail}>
-              <Canvas shadows dpr={[1,1.5]} camera={{position:[2,3,8],fov:42,near:.1,far:120}} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}} frameloop={visible?"always":"never"} fallback={<span/>} onCreated={({gl,scene})=>{scene.background=new Color("#4c5c45");gl.domElement.addEventListener("webglcontextlost",fail,{once:true});}}>
+              <Canvas shadows dpr={[1,1.25]} camera={{position:[2,3,8],fov:42,near:.1,far:120}} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}} frameloop={visible?"always":"demand"} fallback={<span/>} onCreated={({gl,scene})=>{scene.background=new Color("#4c5c45");gl.domElement.addEventListener("webglcontextlost",fail,{once:true});}}>
                 <Camera angle={angle} zoom={zoom}/>
                 <Arena/>
-                <Suspense fallback={null}><Horse motion={motion} paused={paused} onLive={()=>setStatus("live")}/></Suspense>
+                <Suspense fallback={null}><Horse motion={motion} paused={paused} onLive={()=>{setReason("");setStatus("live");}}/></Suspense>
               </Canvas>
             </SceneBoundary>
           </div>}
@@ -134,7 +138,7 @@ export default function WalkingHorse(){
             <span className="text-[10px] font-semibold uppercase tracking-widest">Bay horse · Virtual paddock</span>
             <span role="status" data-render-status={status} className="text-[10px] text-[#f1dcb6]">{live?"Live 3D":status==="loading"?"Loading 3D…":status==="unavailable"?"3D unavailable · Model preview":"Model preview"}</span>
           </div>
-          {!live&&status!=="loading"&&<button type="button" onClick={retry} className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap border border-[#ead3a8] bg-[#14291f] px-4 py-2 text-xs font-semibold">Launch interactive 3D</button>}
+          {!live&&status!=="loading"&&<button type="button" onClick={retry} className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap border border-[#ead3a8] bg-[#14291f] px-4 py-2 text-xs font-semibold">{status==="unavailable"?"Retry interactive 3D":"Launch interactive 3D"}</button>}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#bda27b]/30 bg-[#172d23] p-3">
           <div className="flex flex-wrap items-center gap-1" aria-label="Horse gait">
@@ -144,6 +148,7 @@ export default function WalkingHorse(){
             {[[ "↶","Rotate left",()=>setAngle(a=>a-35)],["↷","Rotate right",()=>setAngle(a=>a+35)],["＋","Zoom in",()=>setZoom(z=>MathUtils.clamp(z+.12,.85,1.35))],["−","Zoom out",()=>setZoom(z=>MathUtils.clamp(z-.12,.85,1.35))],[paused?"▶":"Ⅱ",paused?"Resume":"Pause",()=>setPaused(p=>!p)]].map(([label,description,action])=><button key={String(description)} type="button" title={String(description)} aria-label={String(description)} disabled={!live} onClick={action as ()=>void} className="min-h-9 min-w-9 border border-[#bda27b]/40 px-2 text-sm disabled:opacity-40">{String(label)}</button>)}
           </div>
         </div>
+        {reason&&<p role="alert" className="px-3 pb-2 text-xs text-[#e7cfaa]">{reason} The image is a preview, not a live 3D scene.</p>}
         <p className="px-3 pb-2 text-[10px] text-[#d8c9b0]">Virtual model: <a href="https://vinish.dev/free-3d-models/horses" className="underline" target="_blank" rel="noreferrer">Bay Horse by vinish.dev</a> · <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Not a photo of JD&apos;s horses.</p>
       </div>
     </div>
