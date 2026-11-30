@@ -2,12 +2,12 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
-import { AnimationMixer, Box3, Vector3, type AnimationClip, type Group } from "three";
+import { AnimationMixer, Box3, Vector3, type AnimationClip, type Object3D } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 type HorseId = "clydesdale" | "tan";
-type Model = { scene: Group; animations: AnimationClip[]; isAnimatedFile: boolean };
+type Model = { scene: Object3D; animations: AnimationClip[]; isAnimatedFile: boolean };
 const horses = {
   clydesdale: {
     label: "The Clydesdale",
@@ -35,7 +35,7 @@ function HorseModel({ horse, clip, playing, speed, onLoaded }: {
 }) {
   const source = horses[horse];
   const still = useLoader(GLTFLoader, source.still);
-  const [animated, setAnimated] = useState<{ scene: Group; animations: AnimationClip[] } | null>(null);
+  const [animated, setAnimated] = useState<{ scene: Object3D; animations: AnimationClip[] } | null>(null);
   const [checked, setChecked] = useState(false);
   useEffect(() => {
     let active = true;
