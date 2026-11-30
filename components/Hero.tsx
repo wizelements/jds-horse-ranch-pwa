@@ -10,7 +10,7 @@ export default function Hero() {
         <span className="flex flex-col gap-1"><span className="text-[13px] font-semibold uppercase tracking-[.18em]">Horse Ranch</span><span className="text-[9px] uppercase tracking-[.26em] text-[#dbc6a4]">Fairburn · Georgia</span></span>
       </a>
       <nav aria-label="Primary navigation" className="hidden gap-6 text-[11px] font-semibold uppercase tracking-[.16em] text-stone-100 md:flex">
-        <a href="#ranch-walking-horse" className="hover:text-[#efd5a7]">The Pasture</a>
+        <a href="/horses" className="hover:text-[#efd5a7]">The Horses</a>
         <a href="#about-ranch" className="hover:text-[#efd5a7]">Our Ranch</a>
         <a href="#experiences" className="hover:text-[#efd5a7]">Experiences</a>
         <a href="#gallery" className="hover:text-[#efd5a7]">Gallery</a>
@@ -18,7 +18,7 @@ export default function Hero() {
       </nav>
       <a href="tel:+14049812361" className="hidden border border-white/60 px-5 py-3 text-[11px] font-bold uppercase tracking-[.16em] hover:bg-white hover:text-[#183329] md:inline-flex">Call to Book</a>
       <nav aria-label="Quick mobile navigation" className="ml-auto flex items-center gap-2 md:hidden">
-        <a href="#ranch-walking-horse" className="px-2 py-3 text-[10px] font-bold uppercase tracking-widest text-[#e6cfa9] hover:text-white">Explore</a>
+        <a href="/horses" className="px-2 py-3 text-[10px] font-bold uppercase tracking-widest text-[#e6cfa9] hover:text-white">Horses</a>
         <a href="tel:+14049812361" className="border border-white/60 px-3 py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-[#183329]">Call JD</a>
       </nav>
     </header>
