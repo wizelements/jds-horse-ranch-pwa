@@ -1,122 +1,151 @@
 "use client";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { AnimationMixer, Box3, Color, MathUtils, Vector3, type Group } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import type { Group } from "three";
+type Motion = "Walk" | "Idle" | "Trot";
+type Status = "poster" | "loading" | "live" | "unavailable";
 
-const coat = "#8a4d32", dark = "#30221e", hoof = "#282723";
-function Oval({position,scale,color=coat,rotation=[0,0,0]}:{position:[number,number,number];scale:[number,number,number];color?:string;rotation?:[number,number,number]}) {
-  return <mesh position={position} scale={scale} rotation={rotation}><sphereGeometry args={[1,16,12]}/><meshStandardMaterial color={color} roughness={0.9}/></mesh>;
-}
-function Horse({onRendered}:{onRendered:()=>void}) {
-  const { viewport }=useThree();
-  const signaled=useRef(false), elapsed=useRef(0);
-  const root=useRef<Group>(null), body=useRef<Group>(null), tail=useRef<Group>(null), head=useRef<Group>(null);
-  const legs=useRef<(Group|null)[]>([]), knees=useRef<(Group|null)[]>([]);
-  useFrame((_,delta)=>{
-    elapsed.current+=Math.min(delta,.05);
-    const t=elapsed.current, phase=t*3.8, travel=t*.42;
-    const span=Math.max(.25,Math.min(4,viewport.width/2-1.55));
-    if(!signaled.current){signaled.current=true;onRendered();}
-    if(root.current) {
-      root.current.position.set(span*Math.sin(travel),0,0.52*Math.cos(travel));
-      root.current.rotation.y=Math.atan2(0.52*Math.sin(travel),span*Math.cos(travel));
-    }
-    if(body.current) body.current.position.y=0.025*Math.sin(phase*2);
-    if(head.current) head.current.rotation.z=.045*Math.sin(phase);
-    if(tail.current) tail.current.rotation.x=.2*Math.sin(phase*.6);
-    [0,Math.PI,Math.PI/2,Math.PI*1.5].forEach((offset,i)=>{
-      const a=phase+offset;
-      if(legs.current[i]) legs.current[i]!.rotation.z=.29*Math.sin(a);
-      if(knees.current[i]) knees.current[i]!.rotation.z=-.40*Math.max(0,Math.cos(a));
-    });
-  });
-  return <group ref={root}><group ref={body}>
-    <Oval position={[0,1.35,0]} scale={[.79,.42,.33]}/>
-    <Oval position={[-.56,1.35,0]} scale={[.39,.44,.32]}/>
-    <Oval position={[.55,1.4,0]} scale={[.34,.46,.31]}/>
-    <Oval position={[.75,1.73,0]} scale={[.26,.57,.23]} rotation={[0,0,-.45]}/>
-    <Oval position={[.58,1.87,0]} scale={[.11,.44,.24]} color={dark} rotation={[0,0,-.45]}/>
-    <group ref={head} position={[.97,2.08,0]}>
-      <Oval position={[0,0,0]} scale={[.35,.22,.19]} rotation={[0,0,-.3]}/>
-      <Oval position={[.23,-.12,0]} scale={[.24,.16,.16]} color="#ad7959" rotation={[0,0,-.45]}/>
-      {[-1,1].map(s=><group key={s}><Oval position={[-.13,.24,s*.105]} scale={[.065,.17,.055]} rotation={[0,0,-.2]}/><Oval position={[.01,.045,s*.174]} scale={[.045,.045,.022]} color={dark}/><Oval position={[.36,-.14,s*.103]} scale={[.033,.027,.025]} color={dark}/></group>)}
-    </group>
-    <group ref={tail} position={[-.81,1.49,0]}><Oval position={[-.15,-.36,0]} scale={[.13,.49,.12]} color={dark} rotation={[0,0,-.35]}/></group>
-    {[[.49,.22],[.49,-.22],[-.53,.22],[-.53,-.22]].map(([x,z],i)=>
-      <group key={i} position={[x,1.28,z]} ref={el=>{legs.current[i]=el;}}>
-        <Oval position={[0,-.28,0]} scale={[.12,.36,.105]}/>
-        <group position={[0,-.57,0]} ref={el=>{knees.current[i]=el;}}>
-          <Oval position={[0,-.29,0]} scale={[.064,.30,.063]} color={coat}/>
-          <Oval position={[.025,-.59,0]} scale={[.11,.085,.09]} color={hoof}/>
-        </group>
-      </group>)}
-  </group></group>;
-}
-class RenderGuard extends Component<{children:ReactNode;onFailure:()=>void},{failed:boolean}> {
+class SceneBoundary extends Component<{children:ReactNode;onError:()=>void},{failed:boolean}> {
   state={failed:false};
   static getDerivedStateFromError(){return {failed:true};}
-  componentDidCatch(){this.props.onFailure();}
+  componentDidCatch(){this.props.onError();}
   render(){return this.state.failed?null:this.props.children;}
 }
-function FallbackHorse({paused}:{paused:boolean}) {
-  return <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-    <style>{`
-      @keyframes ranch-roam {0%{left:2%;transform:scaleX(1)}48%{left:calc(98% - 150px);transform:scaleX(1)}50%{left:calc(98% - 150px);transform:scaleX(-1)}98%{left:2%;transform:scaleX(-1)}100%{left:2%;transform:scaleX(1)}}
-      @keyframes ranch-stride{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
-      .ranch-horse-roam{position:absolute;bottom:18px;width:150px;height:108px;left:2%;animation:ranch-roam 16s linear infinite}
-      .ranch-horse-leg{animation:ranch-stride .85s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0%}
-      .ranch-horse-paused,.ranch-horse-paused .ranch-horse-leg{animation-play-state:paused}
-      @media(prefers-reduced-motion:reduce){.ranch-horse-roam,.ranch-horse-leg{animation:none!important}.ranch-horse-roam{left:calc(50% - 75px)}}
-    `}</style>
-    <div className={`ranch-horse-roam ${paused?"ranch-horse-paused":""}`}>
-      <svg viewBox="0 0 180 130" width="150" height="108">
-        <ellipse cx="88" cy="123" rx="55" ry="4" fill="#000" opacity=".2"/>
-        <g fill="#67402d" stroke="#38251d" strokeWidth="1.3" strokeLinejoin="round">
-          <path className="ranch-horse-leg" style={{animationDelay:"-.42s"}} d="M45 62 Q39 82 49 93 L47 117 55 117 59 91 55 66Z"/>
-          <path className="ranch-horse-leg" style={{animationDelay:"-.2s"}} d="M111 65 L108 88 114 117 122 117 119 88 124 64Z"/>
-        </g>
-        <path d="M30 50 Q14 53 11 78 Q9 93 3 99 Q24 96 25 76 L36 58Z" fill="#30221e"/>
-        <path d="M30 48 Q38 32 64 40 Q83 46 106 37 L120 22 129 10 Q137 7 143 16 L153 26 165 31 Q171 39 162 43 L144 41 132 39 126 65 Q119 80 102 78 L65 74 Q40 81 29 68 Q24 58 30 48Z" fill="#b3784c" stroke="#593b29" strokeWidth="1.6"/>
-        <path d="M114 38 Q121 11 132 9 L137 16 Q126 17 125 32 L119 44Z" fill="#38271f"/>
-        <path d="M131 14 L126 2 Q134 0 137 11 M142 15 L146 3 Q150 4 148 16" fill="#9d6240" stroke="#593b29" strokeWidth="1.4"/>
-        <path d="M145 32 L166 33 Q171 39 163 43 L148 40Z" fill="#c99873"/>
-        <circle cx="147" cy="24" r="2.1" fill="#211a15"/><circle cx="162" cy="35" r="1.5" fill="#211a15"/>
-        <g fill="#a36642" stroke="#593b29" strokeWidth="1.3" strokeLinejoin="round">
-          <path className="ranch-horse-leg" d="M39 62 Q31 79 40 90 L35 118 45 118 52 91 51 68Z"/>
-          <path className="ranch-horse-leg" style={{animationDelay:"-.63s"}} d="M105 67 L99 87 104 118 114 118 110 86 118 66Z"/>
-        </g>
-        <path d="M35 116 L45 116 45 121 34 121Z M103 116 L114 116 115 121 103 121Z" fill="#332b25"/>
-      </svg>
-    </div>
-  </div>;
+function Camera({angle,zoom}:{angle:number;zoom:number}) {
+  const {camera,size}=useThree();
+  useFrame((_,delta)=>{
+    const aspect=size.width/Math.max(1,size.height);
+    const distance=Math.max(7.7,8.2/Math.max(.72,aspect))/zoom;
+    const a=angle*Math.PI/180;
+    const target=new Vector3(Math.sin(a)*distance,3.0/zoom,Math.cos(a)*distance);
+    camera.position.lerp(target,1-Math.exp(-6*delta));
+    camera.lookAt(0,1.02,0);
+  });
+  return null;
 }
-export default function WalkingHorse() {
+function Horse({motion,paused,onLive}:{motion:Motion;paused:boolean;onLive:()=>void}) {
+  const gltf=useLoader(GLTFLoader,"/models/bay-horse.glb");
+  const root=useRef<Group>(null), route=useRef(.7), confirmed=useRef(false);
+  const {scene,mixer,scale,offset}=useMemo(()=>{
+    const scene=clone(gltf.scene);
+    scene.updateMatrixWorld(true);
+    const box=new Box3().setFromObject(scene);
+    const size=box.getSize(new Vector3()),center=box.getCenter(new Vector3());
+    const scale=2.25/Math.max(.1,size.y);
+    scene.traverse(obj=>{if("isMesh" in obj){obj.castShadow=true;obj.receiveShadow=false;}});
+    return {scene,mixer:new AnimationMixer(scene),scale,offset:[-center.x*scale,-box.min.y*scale,-center.z*scale] as [number,number,number]};
+  },[gltf]);
+  const current=useRef<ReturnType<AnimationMixer["clipAction"]>|null>(null);
+  useEffect(()=>{
+    const clip=gltf.animations.find(c=>c.name.toLowerCase()===motion.toLowerCase());
+    if(!clip)throw new Error("Required horse animation missing: "+motion);
+    const next=mixer.clipAction(clip);
+    next.reset().setEffectiveWeight(1).setEffectiveTimeScale(1).play();
+    if(current.current&&current.current!==next)current.current.crossFadeTo(next,.35,false);
+    current.current=next;
+  },[gltf,mixer,motion]);
+  useEffect(()=>()=>{mixer.stopAllAction();mixer.uncacheRoot(scene);},[mixer,scene]);
+  useFrame((_,delta)=>{
+    const dt=Math.min(delta,.05);
+    if(!paused){
+      mixer.update(dt);
+      if(motion!=="Idle")route.current+=dt*(motion==="Trot"?.56:.27);
+    }
+    const a=route.current;
+    if(root.current){
+      root.current.position.set(1.72*Math.sin(a),0,.7*Math.cos(a));
+      const target=Math.atan2(1.72*Math.cos(a),-.7*Math.sin(a));
+      const currentYaw=root.current.rotation.y;
+      root.current.rotation.y=currentYaw+Math.atan2(Math.sin(target-currentYaw),Math.cos(target-currentYaw))*Math.min(1,dt*7);
+    }
+    if(!confirmed.current){confirmed.current=true;requestAnimationFrame(onLive);}
+  });
+  return <group ref={root}><group position={offset} scale={scale}><primitive object={scene}/></group></group>;
+}
+function Arena(){
+  return <>
+    <hemisphereLight args={["#fff4dc","#46513a",2.0]}/>
+    <directionalLight position={[4,7,4]} intensity={3.1} color="#ffe4bd" castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={5} shadow-camera-bottom={-5} shadow-normalBias={.035}/>
+    <directionalLight position={[-5,2,-4]} intensity={1.2} color="#bacdbb"/>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.035,0]} receiveShadow><circleGeometry args={[4.15,80]}/><meshStandardMaterial color="#938065" roughness={.95}/></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.042,0]} receiveShadow><ringGeometry args={[4.14,4.5,80]}/><meshStandardMaterial color="#6b7953" roughness={1}/></mesh>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.05,0]} receiveShadow><planeGeometry args={[200,200]}/><meshStandardMaterial color="#263f32" roughness={1}/></mesh>
+    {Array.from({length:13},(_,i)=>{
+      const angle=Math.PI+i*Math.PI/12;
+      const next=angle+Math.PI/12;
+      const x=4.35*Math.cos(angle),z=4.35*Math.sin(angle);
+      const nx=4.35*Math.cos(next),nz=4.35*Math.sin(next);
+      return <group key={i}><mesh position={[x,.43,z]} castShadow><boxGeometry args={[.10,.92,.10]}/><meshStandardMaterial color="#b69a73" roughness={.9}/></mesh>{i<12&&[.26,.65].map(y=><mesh key={y} position={[(x+nx)/2,y,(z+nz)/2]} rotation={[0,-Math.atan2(nz-z,nx-x),0]}><boxGeometry args={[Math.hypot(nx-x,nz-z),.07,.055]}/><meshStandardMaterial color="#a68d6a" roughness={.9}/></mesh>)}</group>;
+    })}
+  </>;
+}
+export default function WalkingHorse(){
   const host=useRef<HTMLDivElement>(null);
-  const [enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[paused,setPaused]=useState(false),[rendered,setRendered]=useState(false),[failed,setFailed]=useState(false);
+  const [status,setStatus]=useState<Status>("poster"),[enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[paused,setPaused]=useState(false),[motion,setMotion]=useState<Motion>("Walk"),[angle,setAngle]=useState(15),[zoom,setZoom]=useState(1),[attempt,setAttempt]=useState(0);
   useEffect(()=>{
     const media=window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync=()=>{setEnabled(!media.matches);setRendered(false);};
-    sync();media.addEventListener("change",sync);return()=>media.removeEventListener("change",sync);
+    const sync=()=>{setEnabled(!media.matches);if(media.matches)setStatus("poster");};
+    sync();media.addEventListener("change",sync);
+    return()=>media.removeEventListener("change",sync);
   },[]);
   useEffect(()=>{
     if(!host.current)return;
     if(!("IntersectionObserver" in window)){setVisible(true);return;}
-    const observer=new IntersectionObserver(([entry])=>{setVisible(entry.isIntersecting);if(!entry.isIntersecting)setRendered(false);});
+    const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{rootMargin:"100px"});
     observer.observe(host.current);return()=>observer.disconnect();
   },[]);
-  return <div ref={host} id="ranch-walking-horse" className="relative isolate overflow-hidden bg-[#17382b] text-[#f2dfbd] border-b border-[#bda27b]/30" style={{height:"clamp(150px, 22vw, 205px)"}}>
-    <div className="absolute inset-x-0 bottom-7 border-b border-[#bda27b]/25" aria-hidden="true"/>
-    {(!rendered||failed||!enabled)&&<FallbackHorse paused={paused}/>}
-    {enabled&&visible&&!failed&&<div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{opacity:rendered?1:0}}>
-      <RenderGuard onFailure={()=>{setFailed(true);setRendered(false);}}>
-        <Canvas orthographic camera={{position:[0,1.25,9],zoom:49,near:.1,far:50}} dpr={[1,1.5]} frameloop={paused?"demand":"always"} gl={{alpha:true,antialias:true}} fallback={<span/>} onCreated={({gl,camera})=>{camera.lookAt(0,1.25,0);gl.domElement.addEventListener("webglcontextlost",()=>{setFailed(true);setRendered(false);},{once:true});}}>
-          <ambientLight intensity={1.5}/><directionalLight position={[4,7,5]} intensity={2.2}/>
-          <Horse onRendered={()=>setRendered(true)}/>
-        </Canvas>
-      </RenderGuard>
-    </div>}
-    <span className="absolute left-4 top-3 text-[10px] uppercase tracking-[.18em] font-semibold">A little ranch life</span>
-    <button type="button" onClick={()=>setPaused(p=>!p)} className="absolute bottom-2 right-4 rounded border border-[#bda27b]/60 bg-[#17382b] px-2 py-1 text-[10px] focus-visible:outline focus-visible:outline-2" aria-label={paused?"Resume horse animation":"Pause horse animation"}>{paused?"Resume motion":"Pause motion"}</button>
-  </div>;
+  useEffect(()=>{
+    if(!enabled||!visible)return;
+    setStatus("loading");
+    const timer=setTimeout(()=>setStatus(s=>s==="live"?s:"unavailable"),20000);
+    return()=>clearTimeout(timer);
+  },[enabled,visible,attempt]);
+  const fail=()=>setStatus("unavailable");
+  const retry=()=>{setStatus("loading");setEnabled(true);setAttempt(a=>a+1);};
+  const mount=enabled&&visible&&status!=="unavailable";
+  const live=mount&&status==="live";
+  return <section ref={host} id="ranch-walking-horse" aria-label="Interactive 3D horse experience" className="relative overflow-hidden border-y border-[#bda27b]/30 bg-[#132820] text-[#f5e8d2]">
+    <div className="wrap-wide grid gap-5 py-6 lg:grid-cols-[.7fr_1.3fr] lg:items-center lg:gap-10 lg:py-8">
+      <div className="relative z-10">
+        <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-[#c8ae85]">The ranch experience · Interactive</p>
+        <h2 className="font-editorial mt-2 text-3xl leading-tight sm:text-4xl">Meet the spirit<br className="hidden lg:block"/> of the ranch.</h2>
+        <p className="mt-2 max-w-sm text-sm leading-6 text-[#e6dfd1]/85">Watch a horse explore the paddock, change its gait, or turn the view to appreciate every detail.</p>
+        <a href="#experiences" className="mt-3 inline-flex border-b border-[#c8ae85] pb-1 text-[11px] font-semibold uppercase tracking-widest text-[#f0ddbb]">Explore real rides</a>
+      </div>
+      <div className="relative overflow-hidden rounded-sm border border-[#bda27b]/40 bg-[#233c30]">
+        <div className="relative isolate h-[285px] sm:h-[350px] lg:h-[380px] overflow-hidden" style={{background:"radial-gradient(ellipse at 55% 20%,#687359,#233d30 65%,#14291f)"}}>
+          {!live&&<div className="absolute inset-0 flex items-center justify-center p-5">
+            <Image src="/models/bay-horse.webp" alt="Rendered preview of the bay horse 3D model" width={800} height={500} unoptimized className="h-full w-full object-contain drop-shadow-2xl"/>
+          </div>}
+          {mount&&<div className="absolute inset-0" style={{opacity:live?1:0}}>
+            <SceneBoundary key={attempt} onError={fail}>
+              <Canvas shadows dpr={[1,1.5]} camera={{position:[2,3,8],fov:42,near:.1,far:120}} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}} frameloop={visible?"always":"never"} fallback={<span/>} onCreated={({gl,scene})=>{scene.background=new Color("#4c5c45");gl.domElement.addEventListener("webglcontextlost",fail,{once:true});}}>
+                <Camera angle={angle} zoom={zoom}/>
+                <Arena/>
+                <Suspense fallback={null}><Horse motion={motion} paused={paused} onLive={()=>setStatus("live")}/></Suspense>
+              </Canvas>
+            </SceneBoundary>
+          </div>}
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between gap-2 bg-gradient-to-b from-[#10251d]/85 to-transparent p-3">
+            <span className="text-[10px] font-semibold uppercase tracking-widest">Bay horse · Virtual paddock</span>
+            <span role="status" data-render-status={status} className="text-[10px] text-[#f1dcb6]">{live?"Live 3D":status==="loading"?"Loading 3D…":status==="unavailable"?"3D unavailable · Model preview":"Model preview"}</span>
+          </div>
+          {!live&&status!=="loading"&&<button type="button" onClick={retry} className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap border border-[#ead3a8] bg-[#14291f] px-4 py-2 text-xs font-semibold">Launch interactive 3D</button>}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#bda27b]/30 bg-[#172d23] p-3">
+          <div className="flex flex-wrap items-center gap-1" aria-label="Horse gait">
+            {(["Walk","Idle","Trot"] as Motion[]).map(m=><button key={m} type="button" aria-pressed={motion===m} disabled={!live} onClick={()=>{setMotion(m);setPaused(false);}} className={`min-h-9 px-3 text-xs font-semibold disabled:opacity-40 ${motion===m?"bg-[#e7cfaa] text-[#172d23]":"border border-[#bda27b]/40 text-[#e7cfaa]"}`}>{m}</button>)}
+          </div>
+          <div className="flex items-center gap-1" aria-label="View controls">
+            {[[ "↶","Rotate left",()=>setAngle(a=>a-35)],["↷","Rotate right",()=>setAngle(a=>a+35)],["＋","Zoom in",()=>setZoom(z=>MathUtils.clamp(z+.12,.85,1.35))],["−","Zoom out",()=>setZoom(z=>MathUtils.clamp(z-.12,.85,1.35))],[paused?"▶":"Ⅱ",paused?"Resume":"Pause",()=>setPaused(p=>!p)]].map(([label,description,action])=><button key={String(description)} type="button" title={String(description)} aria-label={String(description)} disabled={!live} onClick={action as ()=>void} className="min-h-9 min-w-9 border border-[#bda27b]/40 px-2 text-sm disabled:opacity-40">{String(label)}</button>)}
+          </div>
+        </div>
+        <p className="px-3 pb-2 text-[10px] text-[#d8c9b0]">Virtual model: <a href="https://vinish.dev/free-3d-models/horses" className="underline" target="_blank" rel="noreferrer">Bay Horse by vinish.dev</a> · <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Not a photo of JD&apos;s horses.</p>
+      </div>
+    </div>
+  </section>;
 }
