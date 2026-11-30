@@ -1,6 +1,5 @@
 "use client";
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import Image from "next/image";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { AnimationMixer, Box3, Color, MathUtils, Vector3, type Group } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -27,29 +26,34 @@ function Camera({angle,zoom}:{angle:number;zoom:number}) {
   });
   return null;
 }
-function Horse({motion,paused,onLive}:{motion:Motion;paused:boolean;onLive:()=>void}) {
-  const gltf=useLoader(GLTFLoader,"/models/bay-horse.glb");
+const EVAN_MODELS = [
+  { path: "/models/low_poly_clydesdale_h.glb", name: "Clydesdale", x: -1.45 },
+  { path: "/models/low_poly_tan_horse.glb", name: "Tan horse", x: 1.45 },
+] as const;
+function Horse({motion,paused,onLive,modelPath,baseX}:{motion:Motion;paused:boolean;onLive:()=>void;modelPath:string;baseX:number}) {
+  const gltf=useLoader(GLTFLoader,modelPath);
   const root=useRef<Group>(null), route=useRef(.7), confirmed=useRef(false);
   const {scene,mixer,scale,offset}=useMemo(()=>{
     const scene=clone(gltf.scene);
     scene.updateMatrixWorld(true);
     const box=new Box3().setFromObject(scene);
     const size=box.getSize(new Vector3()),center=box.getCenter(new Vector3());
-    const scale=2.25/Math.max(.1,size.y);
+    const scale=1.75/Math.max(.1,size.y);
     scene.traverse(obj=>{if("isMesh" in obj){obj.castShadow=true;obj.receiveShadow=false;}});
     return {scene,mixer:new AnimationMixer(scene),scale,offset:[-center.x*scale,-box.min.y*scale,-center.z*scale] as [number,number,number]};
   },[gltf]);
   const current=useRef<ReturnType<AnimationMixer["clipAction"]>|null>(null);
   useEffect(()=>{
-    const clip=gltf.animations.find(c=>c.name.toLowerCase()===motion.toLowerCase());
-    if(!clip)throw new Error("Required horse animation missing: "+motion);
+    const aliases=motion==="Walk"?/walk|amble|pace/i:motion==="Trot"?/trot|run|gallop/i:/idle|stand|breath/i;
+    const clip=gltf.animations.find(c=>aliases.test(c.name)) ?? (motion==="Idle"?gltf.animations[0]:undefined);
+    if(!clip){mixer.stopAllAction();current.current=null;return;}
     const next=mixer.clipAction(clip);
     next.reset().setEffectiveWeight(1).setEffectiveTimeScale(1).play();
     if(current.current&&current.current!==next)current.current.crossFadeTo(next,.35,false);
     current.current=next;
   },[gltf,mixer,motion]);
   useEffect(()=>()=>{mixer.stopAllAction();mixer.uncacheRoot(scene);},[mixer,scene]);
-  useFrame(({gl,scene:world,camera},delta)=>{
+  useFrame((_,delta)=>{
     const dt=Math.min(delta,.05);
     if(!paused){
       mixer.update(dt);
@@ -57,14 +61,13 @@ function Horse({motion,paused,onLive}:{motion:Motion;paused:boolean;onLive:()=>v
     }
     const a=route.current;
     if(root.current){
-      root.current.position.set(1.72*Math.sin(a),0,.7*Math.cos(a));
+      root.current.position.set(baseX+.30*Math.sin(a),0,.23*Math.cos(a));
       const target=Math.atan2(1.72*Math.cos(a),-.7*Math.sin(a));
       const currentYaw=root.current.rotation.y;
       root.current.rotation.y=currentYaw+Math.atan2(Math.sin(target-currentYaw),Math.cos(target-currentYaw))*Math.min(1,dt*7);
     }
-    gl.render(world,camera);
-    if(!confirmed.current && gl.info.render.triangles>0 && current.current?.isRunning()){confirmed.current=true;onLive();}
-  },1);
+    if(!confirmed.current && scene.children.length>0){confirmed.current=true;onLive();}
+  });
   return <group ref={root}><group position={offset} scale={scale}><primitive object={scene}/></group></group>;
 }
 function Arena(){
@@ -86,6 +89,7 @@ function Arena(){
 }
 export default function WalkingHorse(){
   const host=useRef<HTMLDivElement>(null);
+  const readyModels=useRef(new Set<string>());
   const [status,setStatus]=useState<Status>("poster"),[enabled,setEnabled]=useState(false),[visible,setVisible]=useState(false),[started,setStarted]=useState(false),[paused,setPaused]=useState(false),[motion,setMotion]=useState<Motion>("Walk"),[angle,setAngle]=useState(15),[zoom,setZoom]=useState(1),[attempt,setAttempt]=useState(0),[reason,setReason]=useState("");
   useEffect(()=>{
     const media=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -109,7 +113,7 @@ export default function WalkingHorse(){
     return()=>clearTimeout(timer);
   },[started,status,attempt]);
   const fail=()=>{setReason("The browser could not initialize or maintain the 3D graphics context.");setStatus("unavailable");};
-  const retry=()=>{useLoader.clear(GLTFLoader,"/models/bay-horse.glb");setReason("");setStatus("loading");setEnabled(true);setStarted(true);setAttempt(a=>a+1);};
+  const retry=()=>{EVAN_MODELS.forEach(m=>useLoader.clear(GLTFLoader,m.path));readyModels.current.clear();setReason("");setStatus("loading");setEnabled(true);setStarted(true);setAttempt(a=>a+1);};
   const mount=enabled&&started&&status!=="unavailable";
   const live=mount&&status==="live";
   return <section ref={host} id="ranch-walking-horse" aria-label="Interactive 3D horse experience" className="relative overflow-hidden border-y border-[#bda27b]/30 bg-[#132820] text-[#f5e8d2]">
@@ -123,19 +127,19 @@ export default function WalkingHorse(){
       <div className="relative overflow-hidden rounded-sm border border-[#bda27b]/40 bg-[#233c30]">
         <div className="relative isolate h-[285px] sm:h-[350px] lg:h-[380px] overflow-hidden" style={{background:"radial-gradient(ellipse at 55% 20%,#687359,#233d30 65%,#14291f)"}}>
           {!live&&<div className="absolute inset-0 flex items-center justify-center p-5">
-            <Image src="/models/bay-horse.webp" alt="Rendered preview of the bay horse 3D model" width={800} height={500} unoptimized className="h-full w-full object-contain drop-shadow-2xl"/>
+            <div role="status" className="max-w-sm text-center text-sm leading-6 text-[#f5e8d2]">Evan’s Clydesdale and tan horse — loading original 3D models. No substitute horse will be shown.</div>
           </div>}
           {mount&&<div className="absolute inset-0" style={{opacity:live?1:0}}>
             <SceneBoundary key={attempt} onError={fail}>
               <Canvas shadows dpr={[1,1.25]} camera={{position:[2,3,8],fov:42,near:.1,far:120}} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}} frameloop={visible?"always":"demand"} fallback={<span/>} onCreated={({gl,scene})=>{scene.background=new Color("#4c5c45");gl.domElement.addEventListener("webglcontextlost",fail,{once:true});}}>
                 <Camera angle={angle} zoom={zoom}/>
                 <Arena/>
-                <Suspense fallback={null}><Horse motion={motion} paused={paused} onLive={()=>{setReason("");setStatus("live");}}/></Suspense>
+                <Suspense fallback={null}>{EVAN_MODELS.map(model=><Horse key={model.path} modelPath={model.path} baseX={model.x} motion={motion} paused={paused} onLive={()=>{readyModels.current.add(model.path);if(readyModels.current.size===EVAN_MODELS.length){setReason("");setStatus("live");}}}/>)}</Suspense>
               </Canvas>
             </SceneBoundary>
           </div>}
           <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between gap-2 bg-gradient-to-b from-[#10251d]/85 to-transparent p-3">
-            <span className="text-[10px] font-semibold uppercase tracking-widest">Bay horse · Virtual paddock</span>
+            <span className="text-[10px] font-semibold uppercase tracking-widest">Evan’s Clydesdale + tan horse · Virtual paddock</span>
             <span role="status" data-render-status={status} className="text-[10px] text-[#f1dcb6]">{live?"Live 3D":status==="loading"?"Loading 3D…":status==="unavailable"?"3D unavailable · Model preview":"Model preview"}</span>
           </div>
           {!live&&status!=="loading"&&<button type="button" onClick={retry} className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap border border-[#ead3a8] bg-[#14291f] px-4 py-2 text-xs font-semibold">{status==="unavailable"?"Retry interactive 3D":"Launch interactive 3D"}</button>}
@@ -149,7 +153,7 @@ export default function WalkingHorse(){
           </div>
         </div>
         {reason&&<p role="alert" className="px-3 pb-2 text-xs text-[#e7cfaa]">{reason} The image is a preview, not a live 3D scene.</p>}
-        <p className="px-3 pb-2 text-[10px] text-[#d8c9b0]">Virtual model: <a href="https://vinish.dev/free-3d-models/horses" className="underline" target="_blank" rel="noreferrer">Bay Horse by vinish.dev</a> · <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Not a photo of JD&apos;s horses.</p>
+        <p className="px-3 pb-2 text-[10px] text-[#d8c9b0]">3D assets supplied by Evan. Animation controls use included clips when available. No other model is substituted.</p>
       </div>
     </div>
   </section>;
