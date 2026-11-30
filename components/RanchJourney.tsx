@@ -160,7 +160,7 @@ function BarnSign({ label }: { label: string }) {
   }, [label]);
   useEffect(() => () => { texture.dispose(); }, [texture]);
   return (
-    <mesh position={[0, 2.24, 1.23]} castShadow>
+    <mesh position={[0, 2.32, 1.58]} castShadow>
       <planeGeometry args={[2.42, .62]} />
       <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
@@ -235,7 +235,7 @@ function Barn({ stop, compact, selected, arrived, onSelect }: {
           <meshStandardMaterial color="#e0c99e" emissive={selected ? "#a77940" : "#432b18"} emissiveIntensity={selected ? .6 : .2} />
         </mesh>
       ))}
-      <mesh position={[0, 2.25, 1.17]}>
+      <mesh position={[0, 2.32, 1.49]}>
         <boxGeometry args={[2.53, .72, .16]} />
         <meshStandardMaterial color="#263b31" roughness={.83} />
       </mesh>
