@@ -20,12 +20,14 @@ if(action==='ingest'){
  const bytes=Buffer.from(await r.arrayBuffer());
  const mime=imageType(bytes);
  if(!mime||bytes.length>20*1024*1024)throw Error('Unsupported or oversized source');
+ if(horse.sourceSha256&&digest(bytes)!==horse.sourceSha256)throw Error('Source photo changed; re-review required');
  await writeFile(join(output,'original.bin'),bytes,{flag:'wx'});
  await writeFile(join(output,'source.json'),JSON.stringify({source:horse.sourceImage,sha256:digest(bytes),mime,bytes:bytes.length,downloadedAt:new Date().toISOString()},null,2),{flag:'wx'});
  console.log('Source saved; visual identity and rights still require review.');
 } else {
  if(!manifest.views.includes(view)||flag!=='--allow-generation'||horse.rightsApproved!==true||!horse.visualIdentity||horse.reviewStatus!=='source-verified'||!horse.sourceSha256)throw Error('Generation blocked: explicit approval, verified identity, source hash and valid view required');
- const key=process.env.POLLINATIONS_KEY;
+ if(horse.referenceCoverage?.startsWith('head-only')&&view!=='face')throw Error('Full-body views blocked: obtain additional original photos');
+ const key=process.env.POLLINATIONS_KEY || process.env.POLLINATIONS_API_KEY;
  const model=process.env.POLLINATIONS_IMAGE_MODEL;
  if(!key?.startsWith('sk_')||!model)throw Error('Configure scoped Pollinations key and current reference-capable model');
  const bytes=await readFile(join(output,'original.bin'));
