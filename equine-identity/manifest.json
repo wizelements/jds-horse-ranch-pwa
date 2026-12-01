@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sourceIndex": "https://asca-pwa.vercel.app/horses",
   "verifiedDate": "2026-12-01",
-  "sourceStatus": "9/9 direct source JPEGs recovered and SHA-256 fingerprinted on LG V40; Atlas visually inspected",
+  "sourceStatus": "9/9 original JPEGs recovered, hashed and visually inspected; identity observations limited to source coverage",
   "views": [
     "left-profile",
     "right-profile",
@@ -36,7 +36,8 @@
       "reviewStatus": "source-verified",
       "approvedModel": null,
       "approvedImages": [],
-      "sourceBytes": 220251
+      "sourceBytes": 220251,
+      "referenceCoverage": "single body reference; unseen features unverified"
     },
     {
       "id": "auntie",
@@ -46,11 +47,18 @@
       "sourceImage": "https://asca-pwa.vercel.app/api/media/asset/asset-6d7998e1efd07c65012f?v=1784697397",
       "sourceSha256": "184c7ac06e030662377b9581b9d920e61ef94539f2d857519cabfef5f81c741d",
       "rightsApproved": false,
-      "visualIdentity": null,
-      "reviewStatus": "source-bytes-verified",
+      "visualIdentity": {
+        "coat": "dark brown face, lighter brown muzzle",
+        "face": "visible white forehead marking, partly obscured by forelock",
+        "mane": "dark forelock with reddish strands",
+        "sourcePose": "close-up head portrait, patterned halter",
+        "unknown": "full body, leg markings, tail and opposite side not visible"
+      },
+      "reviewStatus": "source-verified",
       "approvedModel": null,
       "approvedImages": [],
-      "sourceBytes": 484015
+      "sourceBytes": 484015,
+      "referenceCoverage": "head-only; full-body generation blocked"
     },
     {
       "id": "knight",
@@ -60,11 +68,18 @@
       "sourceImage": "https://asca-pwa.vercel.app/api/media/asset/asset-667a8e82fe22811574d3?v=1784697397",
       "sourceSha256": "e86381e1a6d840286dd0e54de666b26c13759fbce6865747e2f34dcd8b942189",
       "rightsApproved": false,
-      "visualIdentity": null,
-      "reviewStatus": "source-bytes-verified",
+      "visualIdentity": {
+        "coat": "near-black/dark charcoal visible head and neck",
+        "face": "no obvious white markings in visible face",
+        "mane": "dark forelock and mane",
+        "sourcePose": "head and partial neck portrait with blue halter",
+        "unknown": "full body, lower legs, tail and opposite side not visible"
+      },
+      "reviewStatus": "source-verified",
       "approvedModel": null,
       "approvedImages": [],
-      "sourceBytes": 705466
+      "sourceBytes": 705466,
+      "referenceCoverage": "head-only; full-body generation blocked"
     },
     {
       "id": "nova-sky",
@@ -74,11 +89,19 @@
       "sourceImage": "https://asca-pwa.vercel.app/api/media/asset/asset-cc0c1df9d22f3992471e?v=1784697398",
       "sourceSha256": "f873f503e9b9f1aa3211c2320cc27f43a12ef02471e4a6ea990d3ddc535b472e",
       "rightsApproved": false,
-      "visualIdentity": null,
-      "reviewStatus": "source-bytes-verified",
+      "visualIdentity": {
+        "coat": "large white body patch with dark brown head and neck, mottled gray-brown hindquarters",
+        "face": "narrow pale forehead stripe visible in backlight",
+        "legs": "white lower legs visible, exact boundaries uncertain",
+        "mane": "dark visible mane",
+        "sourcePose": "standing three-quarter view; halter; strong backlight",
+        "unknown": "opposite side markings and exact color under neutral light"
+      },
+      "reviewStatus": "source-verified",
       "approvedModel": null,
       "approvedImages": [],
-      "sourceBytes": 311256
+      "sourceBytes": 311256,
+      "referenceCoverage": "partial body reference; unseen features unverified"
     },
     {
       "id": "prince",
@@ -88,11 +111,20 @@
       "sourceImage": "https://asca-pwa.vercel.app/api/media/asset/asset-024adac64aa69ef53dd3?v=1784697398",
       "sourceSha256": "6c99a5e2e7c88b1ea24e9528a28a3c8f121c60f207daecd9c4895c0b83042630",
       "rightsApproved": false,
-      "visualIdentity": null,
-      "reviewStatus": "source-bytes-verified",
+      "visualIdentity": {
+        "coat": "light tan/golden body with dark points",
+        "mane": "dark mane",
+        "tail": "long dark tail",
+        "legs": "dark lower legs",
+        "face": "lighter face, dark muzzle shading",
+        "sourcePose": "side view facing image-left, wearing saddle and bridle; other horse partly visible behind",
+        "unknown": "opposite side; saddle obscures back markings; crop other horse before upload"
+      },
+      "reviewStatus": "source-verified",
       "approvedModel": null,
       "approvedImages": [],
-      "sourceBytes": 508135
+      "sourceBytes": 508135,
+      "referenceCoverage": "partial body reference; unseen features unverified"
     },
     {
       "id": "sage",
@@ -102,11 +134,19 @@
       "sourceImage": "https://asca-pwa.vercel.app/api/media/asset/asset-a30308b14a07af4765c0?v=1784697399",
       "sourceSha256": "d363930e945515fa0fa23bc2e91e88d1300e805af9e22830041562897b9f0ab6",
       "rightsApproved": false,
-      "visualIdentity": null,
-      "reviewStatus": "source-bytes-verified",
+      "visualIdentity": {
+        "coat": "reddish brown/chestnut",
+        "mane": "reddish brown mane",
+        "tail": "dark reddish brown visible tail",
+        "face": "no distinct white blaze visible at contact-sheet resolution",
+        "sourcePose": "standing three-quarter side view with western saddle and tack; hindquarters partly cropped",
+        "unknown": "opposite side, exact hoof and leg markings, unobscured back"
+      },
+      "reviewStatus": "source-verified",
       "approvedModel": null,
       "approvedImages": [],
-      "sourceBytes": 264884
+      "sourceBytes": 264884,
+      "referenceCoverage": "partial body reference; unseen features unverified"
     },
     {
       "id": "shade",
@@ -116,11 +156,19 @@
       "sourceImage": "https://asca-pwa.vercel.app/api/media/asset/asset-77dc94a35683842b6b34?v=1784697399",
       "sourceSha256": "644e2cade9ec68a6471b99a73d2ecb9d639766005ff40fff5938d11d6e6ec2e8",
       "rightsApproved": false,
-      "visualIdentity": null,
-      "reviewStatus": "source-bytes-verified",
+      "visualIdentity": {
+        "coat": "glossy near-black",
+        "mane": "dark short visible mane",
+        "tail": "dark tail",
+        "legs": "dark lower legs in visible profile",
+        "sourcePose": "standing side profile facing image-left; halter",
+        "unknown": "opposite side, exact facial and hoof markings"
+      },
+      "reviewStatus": "source-verified",
       "approvedModel": null,
       "approvedImages": [],
-      "sourceBytes": 394031
+      "sourceBytes": 394031,
+      "referenceCoverage": "partial body reference; unseen features unverified"
     },
     {
       "id": "tank",
@@ -130,11 +178,19 @@
       "sourceImage": "https://asca-pwa.vercel.app/api/media/asset/asset-d33f55688d5e82f07664?v=1784697400",
       "sourceSha256": "deb26f017844427a172c3f20a64613bfee2c43945d3a1a2fc533be3d6ecfad94",
       "rightsApproved": false,
-      "visualIdentity": null,
-      "reviewStatus": "source-bytes-verified",
+      "visualIdentity": {
+        "coat": "light reddish-brown/golden chestnut appearance",
+        "mane": "long lighter flaxen mane",
+        "tail": "light flaxen tail",
+        "legs": "some pale lower-leg markings visible, exact distribution uncertain",
+        "sourcePose": "side view grazing with head lowered",
+        "unknown": "upright conformation and exact facial markings, opposite side"
+      },
+      "reviewStatus": "source-verified",
       "approvedModel": null,
       "approvedImages": [],
-      "sourceBytes": 113537
+      "sourceBytes": 113537,
+      "referenceCoverage": "partial body reference; unseen features unverified"
     },
     {
       "id": "zeus",
@@ -144,11 +200,18 @@
       "sourceImage": "https://asca-pwa.vercel.app/api/media/asset/asset-395676f752f98d21be4b?v=1784697400",
       "sourceSha256": "bd2ca944ac26b32b2119b5be6fe9cf3b95a7b992e4da197d5653af777e258e4f",
       "rightsApproved": false,
-      "visualIdentity": null,
-      "reviewStatus": "source-bytes-verified",
+      "visualIdentity": {
+        "coat": "near-black",
+        "mane": "dark mane",
+        "tail": "dark tail",
+        "sourcePose": "standing side/three-quarter view facing image-right wearing saddle and tack",
+        "unknown": "fine face and leg markings, opposite side, saddle-covered body"
+      },
+      "reviewStatus": "source-verified",
       "approvedModel": null,
       "approvedImages": [],
-      "sourceBytes": 168347
+      "sourceBytes": 168347,
+      "referenceCoverage": "partial body reference; unseen features unverified"
     }
   ]
 }
